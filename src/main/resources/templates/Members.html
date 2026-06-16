@@ -1,233 +1,149 @@
 <!DOCTYPE html>
-<html
-xmlns:th="http://www.thymeleaf.org"
-xmlns:sec="https://www.thymeleaf.org/extras/spring-security">
-
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="https://www.thymeleaf.org/extras/spring-security">
 <head>
-
-<meta charset="UTF-8">
-
-<title>Members Management</title>
-
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-      rel="stylesheet">
-
-<link rel="stylesheet"
-      th:href="@{/css/style.css}">
-
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Members Management</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
-
 <body>
 
-<nav class="navbar navbar-expand-lg">
-
-<div class="container-fluid">
-
-<a class="navbar-brand"
-href="/dashboard-ui">
-Library Management System
-</a>
-
-<form th:action="@{/logout}"
-      method="post">
-
-<button class="btn btn-light">
-
-Logout
-
-</button>
-
-</form>
-
-</div>
-
-</nav>
-
-<div class="container">
-
-<h2 class="mb-4">Members Management</h2>
-
-<div th:if="${successMessage}"
-     class="alert alert-success alert-dismissible fade show"
-     role="alert">
-
-    <span th:text="${successMessage}"></span>
-
-    <button type="button"
-            class="btn-close"
-            data-bs-dismiss="alert">
-    </button>
-
-</div>
-
-<div class="card p-4 mb-4">
-
-<h4>Add / Edit Member</h4>
-
-<form th:action="@{/members-ui/save}"
-      th:object="${member}"
-      method="post">
-
-<input type="hidden"
-       th:field="*{id}">
-
-<div class="row">
-
-<div class="col-md-6 mb-3">
-
-<label>Name</label>
-
-<input type="text"
-       class="form-control"
-       th:field="*{name}"
-       required>
-
-</div>
-
-<div class="col-md-6 mb-3">
-
-<label>Email</label>
-
-<input type="email"
-       class="form-control"
-       th:field="*{email}"
-       required>
-
-</div>
-
-<div class="col-md-6 mb-3">
-
-<label>Phone</label>
-
-<input type="text"
-       class="form-control"
-       th:field="*{phone}"
-       required>
-
-</div>
-
-<div class="col-md-6 mb-3">
-
-<label>Address</label>
-
-<input type="text"
-       class="form-control"
-       th:field="*{address}"
-       required>
-
-</div>
-
-<div class="col-md-6 mb-3">
-
-<label>Membership Date</label>
-
-<input type="date"
-       class="form-control"
-       th:field="*{membershipDate}"
-       required>
-
-</div>
-
-</div>
-
-<button class="btn btn-success">
-Save Member
-</button>
-
-</form>
-
-</div>
-
-<div class="card p-3">
-
-<h4>Members List</h4>
-
-<table class="table table-bordered">
-
-<thead>
-
-<tr>
-
-<th>ID</th>
-<th>Name</th>
-<th>Email</th>
-<th>Phone</th>
-<th>Address</th>
-<th>Membership Date</th>
-<th>Edit</th>
-<th>Delete</th>
-
-</tr>
-
-</thead>
-
-<tbody>
-
-<tr th:each="member : ${members}">
-
-<td th:text="${member.id}"></td>
-<td th:text="${member.name}"></td>
-<td th:text="${member.email}"></td>
-<td th:text="${member.phone}"></td>
-<td th:text="${member.address}"></td>
-<td th:text="${member.membershipDate}"></td>
-
-<td>
-
-<a class="btn btn-warning btn-sm"
-th:href="@{'/members-ui/edit/' + ${member.id}}">
-
-Edit
-
-</a>
-
-<td sec:authorize="hasRole('ADMIN')">
-
-<a class="btn btn-danger btn-sm"
-th:href="@{'/members-ui/delete/' + ${member.id}}">
-
-Delete
-
-</a>
-
-</td>
-
-</tr>
-
-</tbody>
-
-</table>
-
-</div>
-
-<br>
-
-<a href="/dashboard-ui"
-class="btn btn-secondary">
-
-Back To Dashboard
-
-</a>
-
-</div>
-
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-
-<script>
-
-setTimeout(function() {
-
-    let alertBox = document.querySelector('.alert');
-
-    if(alertBox){
-        let bsAlert = bootstrap.Alert.getOrCreateInstance(alertBox);
-        bsAlert.close();
-    }
-
-}, 3000);
-
-</script>
-
+    <nav class="navbar">
+        <div class="container">
+            <a class="navbar-brand" href="/dashboard-ui">
+                <i class="bi bi-book-half"></i> Library Management System
+            </a>
+            <form th:action="@{/logout}" method="post" class="m-0">
+                <button class="btn btn-logout">
+                    <i class="bi bi-box-arrow-right me-1"></i> Logout
+                </button>
+            </form>
+        </div>
+    </nav>
+
+    <div class="container my-5">
+        <div class="d-flex align-items-center justify-content-between mb-4">
+            <div>
+                <h2 class="fw-extrabold mb-1">Members Management</h2>
+                <p class="text-muted small mb-0">Register, modify, or remove library members</p>
+            </div>
+            <a href="/dashboard-ui" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-1"></i> Back to Dashboard
+            </a>
+        </div>
+
+        <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i>
+            <span th:text="${successMessage}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <div class="row g-4">
+            <!-- Form Block -->
+            <div class="col-12">
+                <div class="card p-4">
+                    <div class="d-flex align-items-center gap-2 mb-3">
+                        <i class="bi bi-person-plus text-success fs-4"></i>
+                        <h4 class="fw-bold m-0" th:text="${member.id != null} ? 'Edit Member' : 'Add Member'">Add / Edit Member</h4>
+                    </div>
+
+                    <form th:action="@{/members-ui/save}" th:object="${member}" method="post">
+                        <input type="hidden" th:field="*{id}">
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Full Name</label>
+                                <input type="text" class="form-control" th:field="*{name}" placeholder="e.g. Jane Doe" required>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Email Address</label>
+                                <input type="email" class="form-control" th:field="*{email}" placeholder="e.g. jane.doe@example.com" required>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Phone Number</label>
+                                <input type="text" class="form-control" th:field="*{phone}" placeholder="e.g. +1234567890" required>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Home Address</label>
+                                <input type="text" class="form-control" th:field="*{address}" placeholder="e.g. 123 Main St, Springfield" required>
+                            </div>
+
+                            <div class="col-md-6 mb-4">
+                                <label class="form-label">Membership Registration Date</label>
+                                <input type="date" class="form-control" th:field="*{membershipDate}" required>
+                            </div>
+                        </div>
+
+                        <button class="btn btn-success">
+                            <i class="bi bi-save me-1"></i> Save Member
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Table Block -->
+            <div class="col-12">
+                <div class="card p-4">
+                    <div class="d-flex align-items-center gap-2 mb-3">
+                        <i class="bi bi-people text-success fs-4"></i>
+                        <h4 class="fw-bold m-0">Library Members</h4>
+                    </div>
+
+                    <div class="table-responsive table-container">
+                        <table class="table table-hover align-middle">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Name</th>
+                                    <th>Contact Info</th>
+                                    <th>Address</th>
+                                    <th>Joined Date</th>
+                                    <th class="text-center">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="member : ${members}">
+                                    <td class="fw-bold text-muted" th:text="${member.id}"></td>
+                                    <td class="fw-bold" th:text="${member.name}"></td>
+                                    <td>
+                                        <div th:text="${member.email}"></div>
+                                        <div class="text-muted small" th:text="${member.phone}"></div>
+                                    </td>
+                                    <td th:text="${member.address}"></td>
+                                    <td th:text="${member.membershipDate}"></td>
+                                    <td>
+                                        <div class="d-flex justify-content-center gap-2">
+                                            <a class="btn btn-sm btn-outline-warning" th:href="@{'/members-ui/edit/' + ${member.id}}" title="Edit Member">
+                                                <i class="bi bi-pencil"></i>
+                                            </a>
+                                            <a sec:authorize="hasRole('ADMIN')" class="btn btn-sm btn-outline-danger" th:href="@{'/members-ui/delete/' + ${member.id}}" title="Delete Member" onclick="return confirm('Are you sure you want to delete this member?')">
+                                                <i class="bi bi-trash"></i>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        setTimeout(function() {
+            let alertBox = document.querySelector('.alert');
+            if(alertBox){
+                let bsAlert = bootstrap.Alert.getOrCreateInstance(alertBox);
+                bsAlert.close();
+            }
+        }, 3000);
+    </script>
 </body>
-
 </html>

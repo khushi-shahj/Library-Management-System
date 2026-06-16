@@ -1,151 +1,137 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-
 <head>
-
-<meta charset="UTF-8">
-
-<title>Library Dashboard</title>
-
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-      rel="stylesheet">
-
-<link rel="stylesheet"
-      th:href="@{/css/style.css}">
-
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Library Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
-
 <body>
 
-<nav class="navbar navbar-expand-lg">
+    <nav class="navbar">
+        <div class="container">
+            <a class="navbar-brand" href="/dashboard-ui">
+                <i class="bi bi-book-half"></i> Library Management System
+            </a>
+            <form th:action="@{/logout}" method="post" class="m-0">
+                <button class="btn btn-logout">
+                    <i class="bi bi-box-arrow-right me-1"></i> Logout
+                </button>
+            </form>
+        </div>
+    </nav>
 
-<div class="container-fluid">
+    <div class="container my-5">
+        <div class="d-flex align-items-center justify-content-between mb-4">
+            <div>
+                <h2 class="fw-extrabold mb-1">Dashboard</h2>
+                <p class="text-muted small mb-0">Overview and control center for the library operations</p>
+            </div>
+        </div>
 
-<a class="navbar-brand"
-href="/dashboard-ui">
-Library Management System
-</a>
+        <!-- Stat Cards Grid -->
+        <div class="row g-4 mb-5">
+            <!-- Total Books -->
+            <div class="col-md-3">
+                <div class="card stat-card">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <span class="stat-label">Total Books</span>
+                            <div class="stat-number" th:text="${totalBooks}">0</div>
+                        </div>
+                        <div class="stat-icon text-primary">
+                            <i class="bi bi-bookshelf"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
 
-<form th:action="@{/logout}"
-      method="post">
+            <!-- Available Books -->
+            <div class="col-md-3">
+                <div class="card stat-card stat-available">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <span class="stat-label">Available Books</span>
+                            <div class="stat-number" th:text="${availableBooks}">0</div>
+                        </div>
+                        <div class="stat-icon text-success">
+                            <i class="bi bi-check-circle-fill"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
 
-<button class="btn btn-light">
+            <!-- Issued Books -->
+            <div class="col-md-3">
+                <div class="card stat-card stat-issued">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <span class="stat-label">Issued Books</span>
+                            <div class="stat-number" th:text="${issuedBooks}">0</div>
+                        </div>
+                        <div class="stat-icon text-warning">
+                            <i class="bi bi-journal-arrow-up"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
 
-Logout
+            <!-- Total Members -->
+            <div class="col-md-3">
+                <div class="card stat-card stat-members">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <span class="stat-label">Total Members</span>
+                            <div class="stat-number" th:text="${totalMembers}">0</div>
+                        </div>
+                        <div class="stat-icon text-info">
+                            <i class="bi bi-people-fill"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
 
-</button>
-
-</form>
-
-</div>
-
-</nav>
-
-<div class="container">
-
-<h2 class="mb-4">Dashboard</h2>
-
-<div class="row g-4">
-
-<div class="col-md-3">
-
-<div class="card stat-card">
-
-<h5>Total Books</h5>
-
-<div class="stat-number"
-     th:text="${totalBooks}">
-</div>
-
-</div>
-
-</div>
-
-<div class="col-md-3">
-
-<div class="card stat-card">
-
-<h5>Available Books</h5>
-
-<div class="stat-number"
-     th:text="${availableBooks}">
-</div>
-
-</div>
-
-</div>
-
-<div class="col-md-3">
-
-<div class="card stat-card">
-
-<h5>Issued Books</h5>
-
-<div class="stat-number"
-     th:text="${issuedBooks}">
-</div>
-
-</div>
-
-</div>
-
-<div class="col-md-3">
-
-<div class="card stat-card">
-
-<h5>Total Members</h5>
-
-<div class="stat-number"
-     th:text="${totalMembers}">
-</div>
-
-</div>
-
-</div>
-
-</div>
-
-<br>
-
-<div class="row g-3">
-
-<div class="col-md-4">
-
-<a href="/books-ui"
-class="btn btn-primary w-100">
-
-Manage Books
-
-</a>
-
-</div>
-
-<div class="col-md-4">
-
-<a href="/members-ui"
-class="btn btn-success w-100">
-
-Manage Members
-
-</a>
-
-</div>
-
-<div class="col-md-4">
-
-<a href="/issues-ui"
-class="btn btn-warning w-100">
-
-Manage Issues
-
-</a>
-
-</div>
-
-</div>
-
-</div>
+        <!-- Quick Action Grid -->
+        <h4 class="fw-bold mb-4">Quick Management Actions</h4>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <a href="/books-ui" class="card action-card action-books h-100">
+                    <div class="action-icon">
+                        <i class="bi bi-journal-plus"></i>
+                    </div>
+                    <div>
+                        <h5 class="fw-bold mb-1">Manage Books</h5>
+                        <p class="text-muted small mb-0">Add, edit, catalog and view inventory.</p>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-4">
+                <a href="/members-ui" class="card action-card action-members h-100">
+                    <div class="action-icon">
+                        <i class="bi bi-person-gear"></i>
+                    </div>
+                    <div>
+                        <h5 class="fw-bold mb-1">Manage Members</h5>
+                        <p class="text-muted small mb-0">Register new users and review listings.</p>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-4">
+                <a href="/issues-ui" class="card action-card action-issues h-100">
+                    <div class="action-icon">
+                        <i class="bi bi-layout-text-sidebar-reverse"></i>
+                    </div>
+                    <div>
+                        <h5 class="fw-bold mb-1">Manage Issues</h5>
+                        <p class="text-muted small mb-0">Lend or return books, manage due dates.</p>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </div>
 
 </body>
-
 </html>
