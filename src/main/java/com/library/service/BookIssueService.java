@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 
 import com.library.entity.Book;
 import com.library.entity.BookIssue;
+import com.library.entity.Member;
 import com.library.repository.BookIssueRepository;
 import com.library.repository.BookRepository;
 
@@ -21,6 +22,9 @@ public class BookIssueService {
     @Autowired
     private BookRepository bookRepository;
 
+    @Autowired
+    private EmailService emailService;
+
     public List<BookIssue> getAllIssues() {
         return bookIssueRepository.findAll();
     }
@@ -28,12 +32,15 @@ public class BookIssueService {
     public BookIssue issueBook(BookIssue issue) {
 
         Book book = issue.getBook();
+        Member member = issue.getMember();
 
         if (book.getAvailableQuantity() <= 0) {
             throw new RuntimeException("Book not available");
         }
 
-        book.setAvailableQuantity(book.getAvailableQuantity() - 1);
+        book.setAvailableQuantity(
+                book.getAvailableQuantity() - 1);
+
         bookRepository.save(book);
 
         issue.setIssueDate(LocalDate.now());
@@ -41,13 +48,33 @@ public class BookIssueService {
         issue.setStatus("ISSUED");
         issue.setFine(0.0);
 
-        return bookIssueRepository.save(issue);
+        BookIssue savedIssue =
+                bookIssueRepository.save(issue);
+
+        String subject =
+                "Book Issued Successfully";
+
+        String body =
+                "Hello " + member.getName() + ",\n\n"
+                + "Book: " + book.getTitle() + "\n"
+                + "Issue Date: " + savedIssue.getIssueDate() + "\n"
+                + "Due Date: " + savedIssue.getDueDate() + "\n\n"
+                + "Please return the book before the due date.\n\n"
+                + "Library Management System";
+
+        emailService.sendEmail(
+                member.getEmail(),
+                subject,
+                body);
+
+        return savedIssue;
     }
 
     public BookIssue returnBook(Long issueId) {
 
         BookIssue issue =
-                bookIssueRepository.findById(issueId).orElseThrow();
+                bookIssueRepository.findById(issueId)
+                        .orElseThrow();
 
         issue.setReturnDate(LocalDate.now());
         issue.setStatus("RETURNED");
@@ -70,6 +97,37 @@ public class BookIssueService {
 
         bookRepository.save(book);
 
-        return bookIssueRepository.save(issue);
+        BookIssue savedIssue =
+                bookIssueRepository.save(issue);
+
+        String subject =
+                "Book Returned Successfully";
+
+        String body =
+                "Hello "
+                + issue.getMember().getName()
+                + ",\n\n"
+
+                + "Book: "
+                + issue.getBook().getTitle()
+                + "\n"
+
+                + "Return Date: "
+                + savedIssue.getReturnDate()
+                + "\n"
+
+                + "Fine: ₹"
+                + savedIssue.getFine()
+                + "\n\n"
+
+                + "Thank you.\n\n"
+                + "Library Management System";
+
+        emailService.sendEmail(
+                issue.getMember().getEmail(),
+                subject,
+                body);
+
+        return savedIssue;
     }
 }

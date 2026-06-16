@@ -1,5 +1,7 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html
+xmlns:th="http://www.thymeleaf.org"
+xmlns:sec="https://www.thymeleaf.org/extras/spring-security">
 
 <head>
 
@@ -25,6 +27,17 @@
 href="/dashboard-ui">
 Library Management System
 </a>
+
+<form th:action="@{/logout}"
+      method="post">
+
+<button class="btn btn-light">
+
+Logout
+
+</button>
+
+</form>
 
 </div>
 
@@ -168,9 +181,7 @@ Edit
 
 </a>
 
-</td>
-
-<td>
+<td sec:authorize="hasRole('ADMIN')">
 
 <a class="btn btn-danger btn-sm"
 th:href="@{'/members-ui/delete/' + ${member.id}}">
